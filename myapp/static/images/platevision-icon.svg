@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#06b6d4" />
+      <stop offset="50%" stop-color="#3b82f6" />
+      <stop offset="100%" stop-color="#8b5cf6" />
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Background Base -->
+  <rect width="100" height="100" rx="24" fill="url(#bgGrad)" />
+
+  <!-- Inner Dark Panel -->
+  <rect x="8" y="8" width="84" height="84" rx="18" fill="#090d16" fill-opacity="0.88" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" />
+
+  <!-- Scanner Corners / Viewfinder Reticle -->
+  <path d="M22 34 V24 H32" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none" filter="url(#glow)" />
+  <path d="M78 34 V24 H68" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none" filter="url(#glow)" />
+  <path d="M22 66 V76 H32" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none" filter="url(#glow)" />
+  <path d="M78 66 V76 H68" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none" filter="url(#glow)" />
+
+  <!-- License Plate Frame -->
+  <rect x="28" y="38" width="44" height="24" rx="4" fill="#020617" stroke="#38bdf8" stroke-width="2" />
+  
+  <!-- Optical License Plate Text / Characters Mockup -->
+  <rect x="33" y="44" width="7" height="12" rx="1.5" fill="#38bdf8" />
+  <rect x="43" y="44" width="7" height="12" rx="1.5" fill="#f8fafc" />
+  <rect x="53" y="44" width="7" height="12" rx="1.5" fill="#f8fafc" />
+  <rect x="63" y="44" width="4" height="12" rx="1.5" fill="#06b6d4" />
+
+  <!-- Center Laser Line -->
+  <line x1="20" y1="50" x2="80" y2="50" stroke="#06b6d4" stroke-width="2" stroke-dasharray="2 3" opacity="0.8" />
+</svg>

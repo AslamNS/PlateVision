@@ -1,0 +1,362 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}PlateVision - License Plate Recognition{% endblock %}
+
+{% block extra_css %}
+<style>
+  .hero-card {
+    width: 100%;
+    max-width: 680px;
+    padding: 40px 36px;
+    text-align: center;
+    animation: fadeIn 0.6s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .badge-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 9999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    background: rgba(6, 182, 212, 0.12);
+    color: var(--accent-cyan);
+    border: 1px solid rgba(6, 182, 212, 0.3);
+    margin-bottom: 16px;
+    box-shadow: 0 0 16px rgba(6, 182, 212, 0.2);
+  }
+
+  .hero-title {
+    font-size: 2.3rem;
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 60%, #94a3b8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-subtitle {
+    font-size: 0.98rem;
+    color: var(--text-secondary);
+    margin-bottom: 28px;
+    line-height: 1.5;
+  }
+
+  /* Interactive Dropzone */
+  .dropzone-container {
+    position: relative;
+    border: 2px dashed rgba(56, 189, 248, 0.35);
+    border-radius: var(--radius-lg);
+    background: rgba(15, 23, 42, 0.5);
+    padding: 32px 20px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+
+  .dropzone-container:hover, .dropzone-container.drag-over {
+    border-color: var(--accent-glow);
+    background: rgba(30, 41, 59, 0.7);
+    box-shadow: 0 0 30px rgba(56, 189, 248, 0.25);
+    transform: scale(1.01);
+  }
+
+  .dropzone-icon-box {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: rgba(6, 182, 212, 0.12);
+    border: 1px solid rgba(6, 182, 212, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px auto;
+    color: var(--accent-cyan);
+    font-size: 26px;
+    transition: all 0.3s ease;
+  }
+
+  .dropzone-container:hover .dropzone-icon-box {
+    transform: translateY(-4px);
+    background: rgba(6, 182, 212, 0.25);
+    box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
+  }
+
+  .dropzone-text-primary {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+
+  .dropzone-text-secondary {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  /* Live Image Preview */
+  .preview-wrapper {
+    display: none;
+    position: relative;
+    width: 100%;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .preview-img {
+    width: 100%;
+    max-height: 240px;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+  }
+
+  .preview-info-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+    padding: 8px 12px;
+    background: rgba(15, 23, 42, 0.7);
+    border-radius: var(--radius-sm);
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+  }
+
+  .btn-remove-preview {
+    background: rgba(239, 68, 68, 0.2);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .btn-remove-preview:hover {
+    background: rgba(239, 68, 68, 0.4);
+    color: #fff;
+  }
+
+  /* Actions Bar */
+  .actions-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .btn-submit-scan {
+    width: 100%;
+    padding: 16px;
+    font-size: 1.05rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-submit-scan:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+
+  /* Tech Features Footer */
+  .feature-tags {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .feature-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .feature-pill i {
+    color: var(--accent-cyan);
+    font-size: 0.85rem;
+  }
+
+  /* Scanning animation overlay */
+  .scanning-laser {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: var(--accent-cyan);
+    box-shadow: 0 0 15px 3px var(--accent-cyan);
+    animation: scanAnim 1.6s infinite ease-in-out alternate;
+    z-index: 10;
+  }
+
+  @keyframes scanAnim {
+    0% { top: 0%; }
+    100% { top: 100%; }
+  }
+</style>
+{% endblock %}
+
+{% block 'content' %}
+<div class="glass-card hero-card">
+  <div class="badge-chip">
+    <i class="fa-solid fa-microchip"></i> PlateVision YOLOv8 & OCR Engine
+  </div>
+
+  <h1 class="hero-title">PlateVision ANPR System</h1>
+  <p class="hero-subtitle">Upload a vehicle photo to automatically detect and extract its registration number in real-time.</p>
+
+  <form action="{% url 'detect' %}" method="POST" enctype="multipart/form-data" id="detectionForm">
+    {% csrf_token %}
+    
+    <!-- Hidden File Input -->
+    <input type="file" id="fileInput" name="file" accept="image/*" style="display: none;" required />
+
+    <!-- Drag & Drop / Preview Box -->
+    <div class="dropzone-container" id="dropzone" onclick="document.getElementById('fileInput').click();">
+      <div class="scanning-laser" id="scanningLaser"></div>
+      
+      <!-- Upload Placeholder Content -->
+      <div id="dropzoneContent">
+        <div class="dropzone-icon-box">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+        </div>
+        <div class="dropzone-text-primary">Click to browse or drag & drop image</div>
+        <div class="dropzone-text-secondary">Supports JPG, PNG, WEBP, JPEG up to 15MB</div>
+      </div>
+
+      <!-- Live Preview Content -->
+      <div class="preview-wrapper" id="previewWrapper">
+        <img id="previewImage" class="preview-img" src="" alt="Selected Vehicle Preview" />
+        <div class="preview-info-bar">
+          <span id="previewFileName"><i class="fa-regular fa-image" style="margin-right: 6px;"></i>car_plate.jpg</span>
+          <button type="button" class="btn-remove-preview" onclick="event.stopPropagation(); removeSelectedFile();">
+            <i class="fa-solid fa-xmark"></i> Remove
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="actions-wrapper">
+      <button type="submit" class="btn-glow btn-submit-scan" id="submitBtn" disabled>
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <span id="btnText">Analyze Vehicle Plate</span>
+      </button>
+    </div>
+  </form>
+
+  <div class="feature-tags">
+    <span class="feature-pill"><i class="fa-solid fa-bolt"></i> Instant YOLO Inference</span>
+    <span class="feature-pill"><i class="fa-solid fa-camera"></i> High-Res Cropping</span>
+    <span class="feature-pill"><i class="fa-solid fa-shield-halved"></i> Automated Verification</span>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const fileInput = document.getElementById('fileInput');
+  const dropzone = document.getElementById('dropzone');
+  const dropzoneContent = document.getElementById('dropzoneContent');
+  const previewWrapper = document.getElementById('previewWrapper');
+  const previewImage = document.getElementById('previewImage');
+  const previewFileName = document.getElementById('previewFileName');
+  const submitBtn = document.getElementById('submitBtn');
+  const btnText = document.getElementById('btnText');
+  const scanningLaser = document.getElementById('scanningLaser');
+  const detectionForm = document.getElementById('detectionForm');
+
+  // Drag & drop handlers
+  ['dragenter', 'dragover'].forEach(eventName => {
+    dropzone.addEventListener(eventName, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropzone.classList.add('drag-over');
+    }, false);
+  });
+
+  ['dragleave', 'drop'].forEach(eventName => {
+    dropzone.addEventListener(eventName, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropzone.classList.remove('drag-over');
+    }, false);
+  });
+
+  dropzone.addEventListener('drop', (e) => {
+    const dt = e.dataTransfer;
+    const files = dt.files;
+    if (files.length > 0) {
+      fileInput.files = files;
+      handleFile(files[0]);
+    }
+  });
+
+  fileInput.addEventListener('change', (e) => {
+    if (fileInput.files.length > 0) {
+      handleFile(fileInput.files[0]);
+    }
+  });
+
+  function handleFile(file) {
+    if (!file.type.startsWith('image/')) {
+      alert('Please upload an image file (JPEG, PNG, etc.)');
+      removeSelectedFile();
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      previewImage.src = e.target.result;
+      previewFileName.innerHTML = `<i class="fa-regular fa-image" style="margin-right: 6px;"></i>${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+      dropzoneContent.style.display = 'none';
+      previewWrapper.style.display = 'block';
+      submitBtn.disabled = false;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function removeSelectedFile() {
+    fileInput.value = '';
+    previewImage.src = '';
+    dropzoneContent.style.display = 'block';
+    previewWrapper.style.display = 'none';
+    submitBtn.disabled = true;
+  }
+
+  detectionForm.addEventListener('submit', function(e) {
+    if (!fileInput.files || fileInput.files.length === 0) {
+      e.preventDefault();
+      alert('Please select an image first!');
+      return;
+    }
+
+    // Show loading state
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin" style="margin-right: 8px;"></i> Analyzing Plate...';
+    scanningLaser.style.display = 'block';
+  });
+</script>
+{% endblock %}

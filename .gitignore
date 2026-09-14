@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+
+# Django
+*.log
+local_settings.py
+db.sqlite3-journal
+
+# Temporary / YOLO / Output runs
+runs/
+captured_frames/
+myapp/ultralytics/yolo/v8/detect/temp_file.jpg
+myapp/static/images/captured_number_plates/*.jpg
+!myapp/static/images/captured_number_plates/.gitkeep
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,268 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Scan History & Data Records - PlateVision{% endblock %}
+
+{% block extra_css %}
+<style>
+  .history-container {
+    width: 100%;
+    max-width: 980px;
+    padding: 36px 32px;
+    animation: fadeIn 0.5s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+    gap: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 20px;
+  }
+
+  .history-title-area h2 {
+    font-size: 1.85rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 4px;
+  }
+
+  .history-title-area p {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+  }
+
+  .stats-pill {
+    background: rgba(6, 182, 212, 0.12);
+    border: 1px solid rgba(6, 182, 212, 0.3);
+    color: var(--accent-cyan);
+    padding: 6px 14px;
+    border-radius: 9999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* History Table */
+  .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .history-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 10px;
+    text-align: left;
+  }
+
+  .history-table th {
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    padding: 10px 16px;
+    font-weight: 600;
+  }
+
+  .history-table tr.record-row {
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius-md);
+    transition: all 0.25s ease;
+  }
+
+  .history-table tr.record-row:hover {
+    background: rgba(30, 41, 59, 0.75);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  }
+
+  .history-table td {
+    padding: 14px 16px;
+    vertical-align: middle;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+
+  .history-table td:first-child {
+    border-top-left-radius: var(--radius-md);
+    border-bottom-left-radius: var(--radius-md);
+  }
+
+  .history-table td:last-child {
+    border-top-right-radius: var(--radius-md);
+    border-bottom-right-radius: var(--radius-md);
+  }
+
+  .plate-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #020617;
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    color: #38bdf8;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-family: 'Outfit', monospace;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.15);
+  }
+
+  .thumb-box {
+    width: 80px;
+    height: 44px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #000;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .thumb-img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: cover;
+  }
+
+  .btn-delete-record {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-delete-record:hover {
+    background: rgba(239, 68, 68, 0.3);
+    color: #fff;
+  }
+
+  .empty-state {
+    padding: 50px 20px;
+    text-align: center;
+  }
+
+  .empty-icon {
+    font-size: 40px;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+  }
+</style>
+{% endblock %}
+
+{% block 'content' %}
+<div class="glass-card history-container">
+  <div class="history-header">
+    <div class="history-title-area">
+      <h2>Scan History & Records</h2>
+      <p>Module 5: Admin & Data Management records archive</p>
+    </div>
+    <div style="display: flex; gap: 12px; align-items: center;">
+      <span class="stats-pill">
+        <i class="fa-solid fa-database"></i>
+        <span>{{ total_scans }} Total Records</span>
+      </span>
+      <a href="{% url 'index' %}" class="btn-glow" style="padding: 8px 18px; font-size: 0.88rem;">
+        <i class="fa-solid fa-plus"></i> Scan New
+      </a>
+    </div>
+  </div>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert-box alert-success">
+        <i class="fa-solid fa-circle-check"></i>
+        <span>{{ message }}</span>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  {% if records %}
+    <div class="table-responsive">
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>License Plate (OCR)</th>
+            <th>Cropped Plate</th>
+            <th>Uploaded By</th>
+            <th>Timestamp</th>
+            <th style="text-align: right;">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in records %}
+            <tr class="record-row">
+              <td><span style="color: var(--text-muted);">#{{ r.id }}</span></td>
+              <td>
+                <span class="plate-badge">
+                  <i class="fa-solid fa-car" style="font-size: 0.75rem;"></i>
+                  {{ r.plate_text|default:"DETECTED" }}
+                </span>
+              </td>
+              <td>
+                <div class="thumb-box">
+                  {% if r.cropped_image and r.cropped_image != 'no image' %}
+                    <img src="{% static 'images/captured_number_plates/' %}{{ r.cropped_image }}" alt="Plate" class="thumb-img" />
+                  {% else %}
+                    <span style="font-size: 0.7rem; color: var(--text-muted);">N/A</span>
+                  {% endif %}
+                </div>
+              </td>
+              <td>
+                <span style="color: #fff; font-weight: 500;">{{ r.name|default:"Anonymous" }}</span>
+                {% if r.user.is_staff %}<span style="font-size: 0.7rem; color: var(--accent-cyan); margin-left: 4px;">(Admin)</span>{% endif %}
+              </td>
+              <td>
+                <span style="font-size: 0.84rem;">{{ r.created_at|date:"M d, Y • H:i" }}</span>
+              </td>
+              <td style="text-align: right;">
+                <a href="{% url 'delete_record' r.id %}" class="btn-delete-record" onclick="return confirm('Are you sure you want to delete this scan record?');">
+                  <i class="fa-regular fa-trash-can"></i>
+                  <span>Delete</span>
+                </a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">
+        <i class="fa-regular fa-folder-open"></i>
+      </div>
+      <h3 style="font-size: 1.2rem; color: #fff; margin-bottom: 6px;">No Scans Recorded Yet</h3>
+      <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 20px;">Upload a vehicle image to perform license plate detection and start populating your records database.</p>
+      <a href="{% url 'index' %}" class="btn-glow" style="display: inline-flex;">
+        <i class="fa-solid fa-camera"></i>
+        <span>Scan First Vehicle</span>
+      </a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
